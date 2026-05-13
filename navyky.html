@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Návyky" />
+<title>Návyky</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1e293b;overscroll-behavior:none}
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--border:#e2e8f0;--muted:#94a3b8;--text:#1e293b;
+  --success:#16a34a;--success-bg:#f0fdf4;--success-border:#bbf7d0;
+  --warning:#d97706;--warning-bg:#fffbeb;--warning-border:#fde68a;
+  --danger:#dc2626;--info:#2563eb;--info-border:#bfdbfe;
+}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--surface)}
+.header{padding:env(safe-area-inset-top,16px) 16px 0;padding-top:max(env(safe-area-inset-top),16px);background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px}
+.app-title{font-size:20px;font-weight:600}
+.nav-pills{display:flex;gap:6px}
+.pill{font-size:13px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--border);background:none;cursor:pointer;color:var(--muted);font-family:inherit}
+.pill.on{background:var(--text);color:#fff;border-color:var(--text)}
+.pill-icon{padding:5px 10px}
+.week-row{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px}
+.wk-arrow{background:none;border:none;cursor:pointer;font-size:22px;color:var(--muted);padding:4px 8px;border-radius:8px}
+.wk-arrow:disabled{opacity:0.2;cursor:default}
+.wk-arrow:active:not(:disabled){background:var(--border)}
+.wk-label{font-size:13px;font-weight:500;color:var(--muted)}
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{display:none}.view.active{display:block}
+.habit-list{padding:4px 0}
+.habit-item{padding:12px 16px;border-bottom:0.5px solid var(--border)}
+.habit-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.habit-icon{font-size:18px;color:var(--muted);flex-shrink:0}
+.habit-name{font-size:15px;font-weight:500}
+.habit-sub{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.day-row{display:flex;gap:5px}
+.day-pip{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;flex-shrink:0;transition:background .15s}
+.day-pip .d-label{font-size:9px;color:var(--muted);font-weight:500}
+.day-pip .d-check{font-size:18px;opacity:0;line-height:1}
+.day-pip.done{background:var(--success);border-color:var(--success)}
+.day-pip.done .d-check{opacity:1;color:#fff}
+.day-pip.done .d-label{display:none}
+.day-pip.today-pip{border-color:var(--info);border-width:1.5px}
+.day-pip:active{opacity:0.7}
+.spn{background:none;border:none;cursor:pointer;padding:0 2px;color:var(--muted);font-size:16px;font-family:inherit;line-height:1}
+.run-count{font-size:12px;font-weight:600;min-width:14px;text-align:center}
+.footer{flex-shrink:0;padding:12px 16px;padding-bottom:max(env(safe-area-inset-bottom),12px);background:var(--surface);border-top:0.5px solid var(--border)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-box{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.stat-val{font-size:18px;font-weight:600;display:block}
+.stat-lbl{font-size:10px;color:var(--muted)}
+.prog-wrap{height:6px;background:var(--border);border-radius:3px}
+.prog-fill{height:6px;border-radius:3px;background:var(--success);transition:width .3s}
+.ov-body{padding:16px}
+.ov-sec{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.ov-week-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.ov-week-row:last-child{border-bottom:none}
+.ov-wk-lbl{font-size:12px;color:var(--muted);min-width:90px}
+.ov-bar-wrap{flex:1;height:5px;background:var(--border);border-radius:3px}
+.ov-bar-fill{height:5px;border-radius:3px}
+.ov-pct{font-size:12px;font-weight:600;min-width:32px;text-align:right}
+.ov-habits{margin-top:20px}
+.ov-hrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.ov-hrow:last-child{border-bottom:none}
+.ov-hname{flex:1;font-size:14px}
+.ov-hpct{font-size:13px;font-weight:600;min-width:32px;text-align:right}
+.tip-btn{background:none;border:none;cursor:pointer;font-size:18px;padding:0 2px;color:var(--warning)}
+.tip-box{margin:4px 0 6px;padding:10px 12px;background:var(--warning-bg);border:0.5px solid var(--warning-border);border-radius:10px;font-size:13px;color:#92400e;line-height:1.5}
+.empty-state{padding:40px 16px;text-align:center;color:var(--muted);font-size:14px}
+.manage-body{padding:16px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.mrow:last-child{border-bottom:none}
+.mrow-name{flex:1;font-size:14px}
+.mrow-btns{display:flex;gap:4px}
+.ibt{background:none;border:none;cursor:pointer;font-size:18px;padding:4px;color:var(--muted);border-radius:6px}
+.ibt:active{background:var(--border)}
+.dbt{background:none;border:none;cursor:pointer;font-size:18px;padding:4px;color:var(--muted);border-radius:6px}
+.dbt:active{color:var(--danger)}
+.add-row{display:flex;gap:8px;margin-top:16px}
+.add-inp{flex:1;font-size:15px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit}
+.add-inp:focus{outline:none;border-color:var(--info)}
+.add-btn{font-size:15px;padding:10px 16px;border:none;border-radius:10px;background:var(--text);color:#fff;cursor:pointer;font-family:inherit}
+.add-btn:active{opacity:0.8}
+.save-note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <span class="app-title">Návyky</span>
+      <div class="nav-pills">
+        <button class="pill on" onclick="setView('week',this)">Týden</button>
+        <button class="pill" onclick="setView('overview',this)">Přehled</button>
+        <button class="pill pill-icon" onclick="setView('manage',this)" aria-label="Nastavení">⚙️</button>
+      </div>
+    </div>
+    <div class="week-row" id="week-row">
+      <button class="wk-arrow" id="btn-prev" onclick="changeWeek(-1)" aria-label="Předchozí týden">&#8592;</button>
+      <span class="wk-label" id="wk-label"></span>
+      <button class="wk-arrow" onclick="changeWeek(1)" aria-label="Další týden">&#8594;</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="view active" id="view-week">
+      <div class="habit-list" id="habit-list"></div>
+    </div>
+
+    <div class="view" id="view-overview">
+      <div class="ov-body">
+        <div class="ov-sec">Týdny</div>
+        <div id="ov-weeks"></div>
+        <div class="ov-habits">
+          <div class="ov-sec">Návyky celkově</div>
+          <div id="ov-habits"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-manage">
+      <div class="manage-body">
+        <div id="manage-list"></div>
+        <div class="add-row">
+          <input class="add-inp" type="text" id="new-name" placeholder="Nový návyk..." />
+          <button class="add-btn" onclick="addHabit()">+ Přidat</button>
+        </div>
+        <p class="save-note">💾 Data se ukládají automaticky do tohoto zařízení</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" id="footer">
+    <div class="stats-row">
+      <div class="stat-box"><span class="stat-val" id="bs-done">0/0</span><span class="stat-lbl">splněno</span></div>
+      <div class="stat-box"><span class="stat-val" id="bs-pct">0%</span><span class="stat-lbl">procent</span></div>
+      <div class="stat-box"><span class="stat-val" id="bs-streak" style="color:#d97706">0 🔥</span><span class="stat-lbl">streak</span></div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<script>
+const LS_KEY='habitracker_v1';
+const DAYS=['Po','Út','St','Čt','Pá','So','Ne'];
+const TIPS={
+  wake:'Nastav alarm na 6:55 a telefon dej přes pokoj — musíš pro snooze vstát.',
+  shower:'Nastup do teplé a pak přepni. Prvních 30 sekund je nejtěžší, pak to jde.',
+  vitamins:'Polož je vedle kávovaru nebo zubního kartáčku — musí být fyzicky v cestě.',
+  creatin:'Dej ho hned vedle vitamínů, bereš oboje najednou.',
+  run:'Dej běhu konkrétní čas v kalendáři jako schůzku — ne "někdy dnes".',
+  exercise:'Nech si podložku viditelně v pokoji. Vizuální připomínka funguje lépe než alarm.',
+  read:'Kniha na polštář večer. Než sáhneš po telefonu, vezmeš ji.',
+  stretch:'Nastav alarm na 21:00 s textem "stretching" — 10 minut před spaním.',
+};
+
+function getWeekKey(d){
+  const dt=new Date(d);dt.setHours(0,0,0,0);
+  const day=dt.getDay()||7;dt.setDate(dt.getDate()-day+1);
+  return dt.toISOString().slice(0,10);
+}
+function getWeekDates(wk){
+  const s=new Date(wk);
+  return Array.from({length:7},(_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);return d;});
+}
+function weekLabel(wk){
+  const dd=getWeekDates(wk);
+  const f=d=>d.getDate()+'.'+(d.getMonth()+1)+'.';
+  return f(dd[0])+' – '+f(dd[6]);
+}
+
+const START_WEEK=getWeekKey(new Date());
+let currentWeek=START_WEEK;
+let nextId=100;
+
+let state={
+  habits:[
+    {id:'wake',name:'Vstávání 7–8',icon:'⏰',isRun:false},
+    {id:'shower',name:'Studená sprcha',icon:'🚿',isRun:false},
+    {id:'vitamins',name:'Vitamíny',icon:'💊',isRun:false},
+    {id:'creatin',name:'Kreatin',icon:'💊',isRun:false},
+    {id:'run',name:'Běh',icon:'🏃',isRun:true},
+    {id:'exercise',name:'Cvičení',icon:'💪',isRun:false},
+    {id:'read',name:'Čtení 15 min',icon:'📚',isRun:false},
+    {id:'stretch',name:'Večerní stretching',icon:'🧘',isRun:false},
+  ],
+  data:{},
+  runGoal:4
+};
+
+function load(){
+  try{
+    const s=localStorage.getItem(LS_KEY);
+    if(s){const p=JSON.parse(s);state={...state,...p};}
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+}
+
+function ensureWeek(wk){if(!state.data[wk])state.data[wk]={checks:{}};}
+function isChecked(wk,hid,di){ensureWeek(wk);return !!(state.data[wk].checks[hid+'_'+di]);}
+function toggle(hid,di){
+  ensureWeek(currentWeek);
+  const k=hid+'_'+di;
+  state.data[currentWeek].checks[k]=!state.data[currentWeek].checks[k];
+  save();renderWeek();
+}
+function getRunChecked(wk){return Array.from({length:7},(_,i)=>isChecked(wk,'run',i)).filter(Boolean).length;}
+function changeRunGoal(dir){state.runGoal=Math.max(1,Math.min(7,state.runGoal+dir));save();renderWeek();}
+
+function changeWeek(dir){
+  const d=new Date(currentWeek);d.setDate(d.getDate()+dir*7);
+  const nw=getWeekKey(d);
+  if(nw<START_WEEK)return;
+  currentWeek=nw;renderWeek();
+}
+
+function setView(v,el){
+  ['week','overview','manage'].forEach(n=>{
+    document.getElementById('view-'+n).classList.toggle('active',v===n);
+  });
+  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on');
+  const isWeek=v==='week';
+  document.getElementById('week-row').style.display=isWeek?'flex':'none';
+  document.getElementById('footer').style.display=isWeek?'block':'none';
+  if(v==='overview')renderOverview();
+  if(v==='manage')renderManage();
+}
+
+function getWeekPct(wk){
+  ensureWeek(wk);let done=0,total=0;
+  state.habits.forEach(h=>{
+    if(h.isRun){done+=Math.min(getRunChecked(wk),state.runGoal);total+=state.runGoal;}
+    else{for(let i=0;i<7;i++){if(isChecked(wk,h.id,i))done++;total++;}}
+  });
+  return total>0?Math.round(done/total*100):0;
+}
+
+function calcStreak(){
+  let streak=0;let wk=getWeekKey(new Date());
+  for(let i=0;i<52;i++){
+    if(!state.data[wk]||wk<START_WEEK)break;
+    if(getWeekPct(wk)>=70)streak++;
+    else break;
+    const d=new Date(wk);d.setDate(d.getDate()-7);wk=getWeekKey(d);
+  }
+  return streak;
+}
+
+function renderWeek(){
+  document.getElementById('wk-label').textContent=weekLabel(currentWeek);
+  document.getElementById('btn-prev').disabled=currentWeek<=START_WEEK;
+  const todayWk=getWeekKey(new Date());
+  const todayDay=new Date().getDay()||7;
+  const isThisWeek=currentWeek===todayWk;
+  const runChecked=getRunChecked(currentWeek);
+  let totalChecks=0,totalPossible=0;
+
+  document.getElementById('habit-list').innerHTML=state.habits.map(h=>{
+    let daysHtml='';
+    if(h.isRun){
+      daysHtml=DAYS.map((d,i)=>{
+        const ch=isChecked(currentWeek,'run',i);
+        const tod=isThisWeek&&i+1===todayDay;
+        return `<div class="day-pip ${ch?'done':''} ${tod?'today-pip':''}" onclick="toggle('run',${i})">
+          <span class="d-label">${d}</span>
+          <span class="d-check">✓</span>
+        </div>`;
+      }).join('');
+      totalChecks+=Math.min(runChecked,state.runGoal);
+      totalPossible+=state.runGoal;
+    } else {
+      daysHtml=DAYS.map((d,i)=>{
+        const ch=isChecked(currentWeek,h.id,i);
+        if(ch)totalChecks++;
+        totalPossible++;
+        const tod=isThisWeek&&i+1===todayDay;
+        return `<div class="day-pip ${ch?'done':''} ${tod?'today-pip':''}" onclick="toggle('${h.id}',${i})">
+          <span class="d-label">${d}</span>
+          <span class="d-check">✓</span>
+        </div>`;
+      }).join('');
+    }
+
+    const runSub=h.isRun?`<div class="habit-sub">
+      Cíl:&nbsp;
+      <button class="spn" onclick="changeRunGoal(-1)" aria-label="méně">‹</button>
+      <span class="run-count">${state.runGoal}</span>
+      <button class="spn" onclick="changeRunGoal(1)" aria-label="více">›</button>
+      &nbsp;·&nbsp;
+      <span style="color:${runChecked>=state.runGoal?'var(--success)':'var(--muted)'}">${runChecked}/${state.runGoal} splněno</span>
+    </div>`:'';
+
+    return `<div class="habit-item">
+      <div class="habit-top">
+        <span class="habit-icon">${h.icon}</span>
+        <span class="habit-name">${h.name}</span>
+      </div>
+      ${runSub}
+      <div class="day-row">${daysHtml}</div>
+    </div>`;
+  }).join('');
+
+  const pct=totalPossible>0?Math.round(totalChecks/totalPossible*100):0;
+  document.getElementById('bs-done').textContent=totalChecks+'/'+totalPossible;
+  document.getElementById('bs-pct').textContent=pct+'%';
+  document.getElementById('bs-streak').textContent=calcStreak()+' 🔥';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+function getHabitPct(hid){
+  const weeks=Object.keys(state.data);if(!weeks.length)return 0;
+  let done=0,total=0;const h=state.habits.find(x=>x.id===hid);
+  weeks.forEach(wk=>{
+    if(h&&h.isRun){done+=Math.min(getRunChecked(wk),state.runGoal);total+=state.runGoal;}
+    else{for(let i=0;i<7;i++){if(isChecked(wk,hid,i))done++;total++;}}
+  });
+  return total>0?Math.round(done/total*100):0;
+}
+
+function renderOverview(){
+  const weeks=Object.keys(state.data).sort();
+  const ovw=document.getElementById('ov-weeks');
+  if(!weeks.length){
+    ovw.innerHTML='<div class="empty-state">Zatím žádná data.<br>Začni zaškrtávat v týdenním pohledu!</div>';
+  } else {
+    ovw.innerHTML=weeks.map(wk=>{
+      const pct=getWeekPct(wk);
+      const color=pct>=70?'var(--success)':pct>=40?'var(--warning)':'var(--danger)';
+      return `<div class="ov-week-row">
+        <span class="ov-wk-lbl">${weekLabel(wk)}</span>
+        <div class="ov-bar-wrap"><div class="ov-bar-fill" style="width:${pct}%;height:5px;border-radius:3px;background:${color}"></div></div>
+        <span class="ov-pct" style="color:${color}">${pct}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  const hasData=weeks.length>0;
+  document.getElementById('ov-habits').innerHTML=state.habits.map(h=>{
+    const pct=getHabitPct(h.id);
+    const isLow=pct<=50&&hasData;
+    const color=pct>=70?'var(--success)':pct>=40?'var(--warning)':'var(--danger)';
+    return `<div>
+      <div class="ov-hrow">
+        <span style="font-size:16px;margin-right:4px">${h.icon}</span>
+        <span class="ov-hname">${h.name}</span>
+        <span class="ov-hpct" style="color:${hasData?color:'var(--muted)'}">${hasData?pct+'%':'–'}</span>
+        ${isLow?`<button class="tip-btn" onclick="showTip('${h.id}')" aria-label="Tip">💡</button>`:''}
+      </div>
+      <div id="tip-${h.id}" style="display:none"></div>
+    </div>`;
+  }).join('');
+}
+
+function showTip(hid){
+  const box=document.getElementById('tip-'+hid);
+  if(box.style.display==='block'){box.style.display='none';return;}
+  box.style.display='block';
+  box.innerHTML='<div class="tip-box">Načítám tip od AI...</div>';
+  const hname=state.habits.find(h=>h.id===hid)?.name||hid;
+  const pct=getHabitPct(hid);
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:150,messages:[{role:'user',content:`Návyk "${hname}" mám splněný na ${pct}%. Dej mi jeden konkrétní praktický tip (2 věty, česky, bez úvodu).`}]})
+  })
+  .then(r=>r.json())
+  .then(d=>{box.innerHTML=`<div class="tip-box">${d.content?.[0]?.text||TIPS[hid]||'Zkus návyk spojit s existující rutinou.'}</div>`;})
+  .catch(()=>{box.innerHTML=`<div class="tip-box">${TIPS[hid]||'Zkus návyk spojit s existující rutinou.'}</div>`;});
+}
+
+function renderManage(){
+  document.getElementById('manage-list').innerHTML=state.habits.map((h,idx)=>`
+    <div class="mrow">
+      <span style="font-size:18px">${h.icon}</span>
+      <span class="mrow-name">${h.name}</span>
+      <div class="mrow-btns">
+        <button class="ibt" onclick="moveH(${idx},-1)" aria-label="Nahoru">↑</button>
+        <button class="ibt" onclick="moveH(${idx},1)" aria-label="Dolů">↓</button>
+        <button class="dbt" onclick="delH('${h.id}')" aria-label="Smazat">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function moveH(idx,dir){
+  const ni=idx+dir;if(ni<0||ni>=state.habits.length)return;
+  const t=state.habits[idx];state.habits[idx]=state.habits[ni];state.habits[ni]=t;
+  save();renderManage();
+}
+function delH(id){
+  state.habits=state.habits.filter(h=>h.id!==id);
+  save();renderManage();
+}
+function addHabit(){
+  const inp=document.getElementById('new-name');
+  const name=inp.value.trim();if(!name)return;
+  state.habits.push({id:'h'+nextId++,name,icon:'⭐',isRun:false});
+  inp.value='';save();renderManage();
+}
+
+load();
+setView('week',document.querySelector('.pill.on'));
+renderWeek();
+</script>
+</body>
+</html>
